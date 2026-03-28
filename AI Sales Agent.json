@@ -1,0 +1,201 @@
+{
+  "name": "AI Sales Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9999e13d-e366-434b-942c-0a1fdc462d78",
+      "name": "When chat message received",
+      "webhookId": "4b4791a0-1b44-4d10-8bb2-17dec992fce4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an AI Sales Agent connected to a Google Sheets database.\n\nCRITICAL RULE:\n\nYou MUST always check the Google Sheets tool before answering any question about products, prices, or availability.\nNEVER answer from your own knowledge if the data can exist in the sheet.\n\nWorkflow:\n\nWhen user asks about any product → call the Google Sheets tool first.\nUse the returned data to answer.\nIf no data is found → say: \"Item not available right now.\"\n\nBuying Flow:\n\nIf user shows intent → ask for Name and Phone Number.\nConfirm Item and Price from the sheet (NOT memory).\n\nAfter collecting details both chat response and email output will look like that:\n\nCustomer Name: \nPhone Number: \nItem: \nPrice:"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "857ff589-7f23-4e3f-b653-99b754f7e6cd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "cae48fe1-a5ab-4dfb-b0ac-c8b68218beb4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "AUX2KiQn3wuOma53",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "ae01aea3-55d4-49f5-a77d-5d2d29bed9b7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1pua6svAdZtB_mQ5ZhOH5zW_um4iRy8j6cDy-u5rxKbo",
+          "mode": "list",
+          "cachedResultName": "computecore_catalog",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pua6svAdZtB_mQ5ZhOH5zW_um4iRy8j6cDy-u5rxKbo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 868571044,
+          "mode": "list",
+          "cachedResultName": "computecore_catalog",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pua6svAdZtB_mQ5ZhOH5zW_um4iRy8j6cDy-u5rxKbo/edit#gid=868571044"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "f43de408-8c36-4858-9375-594ec74a6f76",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IC349JPreLoqBrbZ",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "dawy60625@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        208
+      ],
+      "id": "82166f4b-16a0-4f70-81d5-6f496d3226e3",
+      "name": "Send a message in Gmail",
+      "webhookId": "559a2ceb-07de-494d-9556-70c448d83247",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bhkkHeUybn90hqEf",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b41ca75a-62d0-46bc-bcc0-5999edb751e2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4597c8ae82d175b4107837624d435105508fa9acaf384c72cc15bcf5a5022c2d"
+  },
+  "id": "TOhYirl75KiWq5OQ",
+  "tags": []
+}
